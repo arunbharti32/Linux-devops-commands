@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Commands — DevOps Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e29;
+    --bg4: #22273a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8eaf0;
+    --muted: #7a82a0;
+    --dim: #4a5068;
+    --accent: #5b8fff;
+    --accent2: #38e6c0;
+    --accent3: #ff7b5e;
+    --accent4: #c084fc;
+    --accent5: #fbbf24;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-display: 'Syne', sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,15,20,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 60px;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--text);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); display: inline-block; }
+  .search-wrap {
+    flex: 1;
+    max-width: 420px;
+    position: relative;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--dim);
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+  }
+  #search {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px 8px 36px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #search::placeholder { color: var(--dim); }
+  #search:focus { border-color: var(--accent); }
+  .count-badge {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-family: var(--font-display);
+  }
+
+  /* ── TABS ── */
+  .tabs-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  .tabs-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    gap: 2px;
+    padding: 8px 0;
+  }
+  .tab {
+    padding: 6px 16px;
+    font-size: 12px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .tab:hover { background: var(--bg3); color: var(--text); }
+  .tab.active { background: var(--bg4); color: var(--text); }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* ── CATEGORY SECTION ── */
+  .cat-section { margin-bottom: 2.5rem; }
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .cat-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .cat-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cat-line { flex: 1; height: 1px; background: var(--border); }
+  .cat-count { font-size: 11px; color: var(--dim); font-family: var(--font-display); }
+
+  /* ── COMMAND GRID ── */
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 8px;
+  }
+
+  /* ── COMMAND CARD ── */
+  .cmd-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cmd-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    background: transparent;
+    transition: background 0.18s;
+  }
+  .cmd-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+  .cmd-card:hover::before { background: var(--card-accent, var(--accent)); }
+  .cmd-card.open { background: var(--bg3); border-color: var(--border2); }
+  .cmd-card.open::before { background: var(--card-accent, var(--accent)); }
+
+  .cmd-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .cmd-name {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .chevron {
+    width: 16px; height: 16px;
+    color: var(--dim);
+    flex-shrink: 0;
+    transition: transform 0.2s, color 0.2s;
+    margin-top: 2px;
+  }
+  .cmd-card.open .chevron { transform: rotate(180deg); color: var(--muted); }
+  .cmd-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
+  /* ── EXPANDED EXAMPLES ── */
+  .cmd-examples { display: none; margin-top: 12px; }
+  .cmd-card.open .cmd-examples { display: block; }
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.9;
+    overflow-x: auto;
+  }
+  .code-line { display: block; white-space: pre; }
+  .code-line.comment { color: var(--dim); }
+  .code-line.cmd-text { color: var(--accent2); }
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--dim);
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { border-color: var(--border2); color: var(--muted); }
+  .copy-btn.copied { color: var(--accent2); border-color: var(--accent2); }
+
+  /* ── NO RESULTS ── */
+  .no-results {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+    font-family: var(--font-display);
+  }
+  .no-results h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text); }
+  .no-results p { font-size: 13px; }
+
+  /* ── CATEGORY ACCENT COLORS ── */
+  [data-cat="File"] { --card-accent: #5b8fff; }
+  [data-cat="Process"] { --card-accent: #38e6c0; }
+  [data-cat="Networking"] { --card-accent: #ff7b5e; }
+  [data-cat="Text"] { --card-accent: #c084fc; }
+  [data-cat="Users"] { --card-accent: #fbbf24; }
+  [data-cat="Disk"] { --card-accent: #34d399; }
+  [data-cat="Packages"] { --card-accent: #f472b6; }
+  [data-cat="Shell"] { --card-accent: #a78bfa; }
+  [data-cat="Docker"] { --card-accent: #38bdf8; }
+  [data-cat="Monitoring"] { --card-accent: #fb923c; }
+  [data-cat="Security"] { --card-accent: #f87171; }
+
+  @media (max-width: 700px) {
+    header { padding: 0 1rem; }
+    main { padding: 1rem; }
+    .tabs-bar { padding: 0 1rem; }
+    .cmd-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-dot"></span>
+      Linux DevOps
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="search" type="text" placeholder="Search commands..." autocomplete="off" oninput="render()">
+    </div>
+    <span class="count-badge" id="count"></span>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <div class="tabs-inner" id="tabs"></div>
+</div>
+
+<main id="main"></main>
+
+<script>
+const CATS = {
+  "File": {
+    icon: "📁", color: "#5b8fff",
+    cmds: [
+      { cmd:"ls", desc:"List directory contents with details and sizes",
+        ex:["ls -la", "ls -lh /var/log", "ls -lt   # sort by modification time", "ls -R /etc  # recursive listing"] },
+      { cmd:"find", desc:"Search files recursively with powerful filters",
+        ex:["find / -name '*.log' -mtime +7", "find /etc -type f -perm 0644", "find . -size +100M", "find . -name '*.sh' -exec chmod +x {} \\;"] },
+      { cmd:"chmod", desc:"Change file and directory permissions",
+        ex:["chmod 755 script.sh", "chmod -R 644 /var/www/html", "chmod u+x,g-w deploy.sh", "chmod o-rwx secrets.env"] },
+      { cmd:"chown", desc:"Change file owner and group",
+        ex:["chown -R www-data:www-data /var/www", "chown deploy:deploy app.conf", "chown :devops /opt/app"] },
+      { cmd:"cp", desc:"Copy files and directories",
+        ex:["cp -r /src /dst", "cp -p file.conf file.conf.bak  # preserve attributes", "cp -u /new/* /dst/  # only if newer"] },
+      { cmd:"mv", desc:"Move or rename files and directories",
+        ex:["mv app.log app.log.old", "mv /tmp/release /opt/app/v2", "mv -n src dst  # no overwrite"] },
+      { cmd:"rm", desc:"Remove files and directories permanently",
+        ex:["rm -rf /tmp/old_build", "rm -i important.txt  # prompt before delete", "find . -name '*.tmp' | xargs rm"] },
+      { cmd:"ln", desc:"Create symbolic or hard links",
+        ex:["ln -s /opt/app/bin/myapp /usr/local/bin/myapp", "ln -sfn /opt/app/v2 /opt/app/current  # atomic switch", "ln file1 file2  # hard link"] },
+      { cmd:"du", desc:"Estimate file and directory disk usage",
+        ex:["du -sh /var/log/*", "du -sh /* | sort -rh | head -10", "du -d1 -h /home"] },
+      { cmd:"df", desc:"Report file system disk space usage",
+        ex:["df -h", "df -hT /var/log  # show filesystem type", "df -i  # show inode usage"] },
+      { cmd:"stat", desc:"Display detailed file metadata",
+        ex:["stat /etc/nginx/nginx.conf", "stat -c '%a %n' *  # print permissions octal"] },
+      { cmd:"tree", desc:"Display directory structure as a tree",
+        ex:["tree /etc/nginx", "tree -L 2 /opt/app", "tree -I 'node_modules|.git'"] },
+    ]
+  },
+  "Process": {
+    icon: "⚙️", color: "#38e6c0",
+    cmds: [
+      { cmd:"ps", desc:"Report a snapshot of current running processes",
+        ex:["ps aux", "ps aux | grep nginx", "ps -ef --forest  # tree view", "ps -eo pid,cmd,%mem,%cpu | sort -k4 -nr | head"] },
+      { cmd:"top / htop", desc:"Real-time interactive process monitor",
+        ex:["top", "top -u www-data  # filter by user", "top -b -n1 > snapshot.txt  # batch mode", "htop -u deploy"] },
+      { cmd:"systemctl", desc:"Control and inspect systemd services",
+        ex:["systemctl start nginx", "systemctl enable --now nginx", "systemctl status sshd", "systemctl restart docker", "systemctl list-units --failed"] },
+      { cmd:"journalctl", desc:"Query and display systemd journal logs",
+        ex:["journalctl -u nginx -n 50", "journalctl -u sshd --since '1 hour ago'", "journalctl -f  # follow live", "journalctl -p err -b  # errors since last boot"] },
+      { cmd:"kill / pkill", desc:"Send signals to processes by PID or name",
+        ex:["kill -9 1234  # force kill by PID", "kill -HUP $(pidof nginx)  # reload config", "pkill -f gunicorn", "pkill -u www-data  # kill all by user"] },
+      { cmd:"lsof", desc:"List open files, ports, and sockets by process",
+        ex:["lsof -i :80", "lsof -p 1234", "lsof -u www-data", "lsof -i TCP -n -P | grep LISTEN"] },
+      { cmd:"strace", desc:"Trace system calls and signals of a process",
+        ex:["strace -p 1234", "strace -e openat ls", "strace -c ./app  # summary stats", "strace -f -o trace.log ./app"] },
+      { cmd:"nohup", desc:"Run a command immune to terminal hangups",
+        ex:["nohup ./deploy.sh &", "nohup python server.py > server.log 2>&1 &", "disown %1  # detach bg job from shell"] },
+      { cmd:"nice / renice", desc:"Run or adjust process scheduling priority",
+        ex:["nice -n 10 ./backup.sh", "renice +5 -p 1234", "renice -n -5 -u backup  # boost all backup user procs"] },
+      { cmd:"uptime / free", desc:"System uptime, load average, and memory usage",
+        ex:["uptime", "free -h", "free -m -s 2  # refresh every 2 seconds", "cat /proc/loadavg"] },
+    ]
+  },
+  "Networking": {
+    icon: "🌐", color: "#ff7b5e",
+    cmds: [
+      { cmd:"ip", desc:"Show and configure network interfaces, routes, and tunnels",
+        ex:["ip addr show", "ip route show", "ip link set eth0 up", "ip addr add 10.0.0.1/24 dev eth0", "ip neigh show  # ARP table"] },
+      { cmd:"ss", desc:"Socket statistics — modern replacement for netstat",
+        ex:["ss -tulnp", "ss -s  # summary", "ss -tp  # TCP connections with PID", "ss -o state established '( dport = :443 )'"] },
+      { cmd:"curl", desc:"Transfer data with URLs — powerful HTTP client",
+        ex:["curl -I https://example.com  # headers only", "curl -X POST -H 'Content-Type: application/json' \\\n  -d '{\"key\":\"val\"}' https://api.example.com/data", "curl -o release.tar.gz https://releases.example.com/v1.0.tar.gz", "curl -u user:pass https://registry.example.com/v2/"] },
+      { cmd:"ssh", desc:"Secure remote shell and tunneling",
+        ex:["ssh user@server", "ssh -i ~/.ssh/id_rsa -p 2222 user@server", "ssh -L 8080:localhost:8080 user@server  # local tunnel", "ssh -J bastion user@internal-server  # jump host"] },
+      { cmd:"scp / rsync", desc:"Securely copy files over SSH with optional sync",
+        ex:["scp app.tar.gz user@server:/opt/", "scp -r /local/dir user@server:/remote/", "rsync -avz --delete /src/ user@server:/dst/", "rsync -avz --exclude='*.log' /app/ /backup/"] },
+      { cmd:"nmap", desc:"Network exploration and port scanner",
+        ex:["nmap -sV -p 1-1000 10.0.0.1", "nmap -A 192.168.1.0/24", "nmap -sn 10.0.0.0/24  # ping sweep", "nmap --script=http-title 10.0.0.0/24"] },
+      { cmd:"tcpdump", desc:"Capture and analyze network packets",
+        ex:["tcpdump -i eth0 port 80", "tcpdump -i any -w capture.pcap", "tcpdump -r capture.pcap 'tcp port 443'", "tcpdump -i eth0 host 10.0.0.5 and port 22"] },
+      { cmd:"dig / nslookup", desc:"DNS lookup and debugging utilities",
+        ex:["dig example.com", "dig MX example.com", "dig @8.8.8.8 example.com +short", "nslookup -type=NS example.com"] },
+      { cmd:"ping / traceroute", desc:"Test reachability and trace network path",
+        ex:["ping -c 4 google.com", "ping -i 0.2 -c 100 10.0.0.1", "traceroute google.com", "traceroute -T -p 443 google.com  # TCP mode"] },
+      { cmd:"iptables", desc:"Configure Linux kernel firewall rules",
+        ex:["iptables -L -n -v", "iptables -A INPUT -p tcp --dport 80 -j ACCEPT", "iptables -A INPUT -s 10.0.0.0/8 -j ACCEPT", "iptables-save > /etc/iptables.rules"] },
+    ]
+  },
+  "Text": {
+    icon: "📝", color: "#c084fc",
+    cmds: [
+      { cmd:"grep", desc:"Search text using patterns — most-used log tool",
+        ex:["grep -rn 'ERROR' /var/log/", "grep -i 'timeout' app.log", "grep -v '^#' nginx.conf  # exclude comments", "grep -E 'WARN|ERROR|CRIT' app.log | tail -50"] },
+      { cmd:"sed", desc:"Stream editor — find/replace and line manipulation",
+        ex:["sed -i 's/old_host/new_host/g' config.conf", "sed -n '10,20p' big.log  # print lines 10–20", "sed '/^#/d' config.conf  # delete comment lines", "sed -i.bak 's/DEBUG/INFO/g' app.conf  # backup first"] },
+      { cmd:"awk", desc:"Powerful text processing and field extraction",
+        ex:["awk '{print $1, $4}' access.log  # print cols 1 and 4", "awk -F: '{print $1}' /etc/passwd  # usernames", "awk '$9 == 500 {print $0}' access.log  # HTTP 500 lines", "awk '{sum+=$NF} END {print sum}' data.txt"] },
+      { cmd:"tail / head", desc:"View end or beginning of files; follow live logs",
+        ex:["tail -f /var/log/nginx/error.log", "tail -n 100 app.log", "tail -F /var/log/syslog  # follow even if rotated", "head -n 20 app.log"] },
+      { cmd:"less", desc:"Page through files with search and follow mode",
+        ex:["less +F /var/log/syslog  # live follow mode", "less -S app.log  # no line wrap", "# Inside less: /pattern to search, n for next"] },
+      { cmd:"sort / uniq", desc:"Sort lines and count/remove duplicates",
+        ex:["sort -k2 -n data.txt  # numeric sort by col 2", "du -sh * | sort -rh  # size-sort directories", "sort app.log | uniq -c | sort -rn | head  # top errors"] },
+      { cmd:"cut / tr", desc:"Extract fields from lines and translate characters",
+        ex:["cut -d: -f1 /etc/passwd  # extract usernames", "cut -d',' -f2,3 data.csv", "echo 'Hello World' | tr '[:upper:]' '[:lower:]'", "echo 'a:b:c' | tr ':' '\\n'"] },
+      { cmd:"xargs", desc:"Build and execute commands from stdin input",
+        ex:["find . -name '*.tmp' | xargs rm", "cat servers.txt | xargs -I{} ssh {} uptime", "ls *.log | xargs -P4 gzip  # parallel compress", "echo 'a b c' | xargs -n1 echo"] },
+      { cmd:"diff / patch", desc:"Compare files and apply patches",
+        ex:["diff config.new config.old", "diff -u file1 file2 > changes.patch", "patch -p1 < changes.patch", "diff -r dir1/ dir2/  # compare directories"] },
+      { cmd:"jq", desc:"Command-line JSON processor",
+        ex:["cat data.json | jq '.name'", "curl -s https://api.example.com/data | jq '.results[]'", "jq '.[] | select(.status==\"active\")' services.json", "jq -r '.items[].name' k8s_output.json"] },
+    ]
+  },
+  "Users": {
+    icon: "👤", color: "#fbbf24",
+    cmds: [
+      { cmd:"useradd / adduser", desc:"Create a new user account",
+        ex:["useradd -m -s /bin/bash -G sudo deploy", "adduser --system --group www-data", "useradd -u 1500 -g devops -d /home/ci ci"] },
+      { cmd:"usermod", desc:"Modify an existing user account",
+        ex:["usermod -aG docker deploy", "usermod -s /bin/zsh deploy", "usermod -L deploy  # lock account", "usermod -e 2025-12-31 temp_user  # expiry"] },
+      { cmd:"sudo / su", desc:"Execute commands as root or another user",
+        ex:["sudo systemctl restart nginx", "sudo -u www-data whoami", "sudo -l  # list allowed commands", "su - deploy  # switch user with environment"] },
+      { cmd:"passwd", desc:"Change or manage user passwords",
+        ex:["passwd deploy", "passwd -l deploy  # lock account", "passwd -u deploy  # unlock", "passwd -e deploy  # force change on login"] },
+      { cmd:"visudo", desc:"Safely edit the sudoers configuration file",
+        ex:["visudo\n# Add line:\n# deploy ALL=(ALL) NOPASSWD: /bin/systemctl\n# ci ALL=(ALL) NOPASSWD: /usr/bin/docker"] },
+      { cmd:"last / who", desc:"Show login history and currently logged in users",
+        ex:["last | head -20", "last reboot", "who", "w  # includes activity info", "lastlog  # last login for all users"] },
+      { cmd:"getent", desc:"Query system databases like passwd, group, hosts",
+        ex:["getent passwd deploy", "getent group docker", "getent hosts example.com"] },
+      { cmd:"id / groups", desc:"Display user and group identity information",
+        ex:["id deploy", "id -nG $USER  # group names only", "groups deploy"] },
+    ]
+  },
+  "Disk": {
+    icon: "💾", color: "#34d399",
+    cmds: [
+      { cmd:"lsblk", desc:"List block devices — disks and partitions",
+        ex:["lsblk", "lsblk -f  # show filesystem types and UUIDs", "lsblk -o NAME,SIZE,TYPE,MOUNTPOINT"] },
+      { cmd:"fdisk / parted", desc:"Partition table manipulation",
+        ex:["fdisk -l  # list all partition tables", "fdisk /dev/sdb  # interactive editor", "parted /dev/sdb print", "parted /dev/sdb mklabel gpt"] },
+      { cmd:"mkfs", desc:"Build a Linux filesystem on a partition",
+        ex:["mkfs.ext4 /dev/sdb1", "mkfs.xfs -f /dev/sdb1", "mkfs.ext4 -m 1 -L mydata /dev/sdb1"] },
+      { cmd:"mount / umount", desc:"Mount and unmount filesystems",
+        ex:["mount /dev/sdb1 /data", "mount -t nfs 10.0.0.1:/exports /mnt/nfs", "mount -o remount,rw /", "umount /data"] },
+      { cmd:"tar", desc:"Archive and compress files — most-used backup tool",
+        ex:["tar -czf backup.tar.gz /opt/app", "tar -xzf backup.tar.gz -C /opt/", "tar -tzf backup.tar.gz  # list contents", "tar -czf - /opt/app | ssh user@server 'cat > /backup/app.tar.gz'"] },
+      { cmd:"lvm (lvs/pvs/vgs)", desc:"Logical Volume Manager — flexible disk management",
+        ex:["pvs && vgs && lvs  # overview", "lvcreate -L 20G -n data vg0", "lvextend -L +10G /dev/vg0/data && resize2fs /dev/vg0/data", "lvdisplay /dev/vg0/data"] },
+      { cmd:"dd", desc:"Copy and convert raw data blocks byte-by-byte",
+        ex:["dd if=/dev/sda of=/dev/sdb bs=4M status=progress", "dd if=/dev/zero of=/dev/sdb bs=1M count=100  # wipe", "dd if=/dev/sda | gzip > /backup/disk.img.gz"] },
+      { cmd:"fstab", desc:"Configure persistent filesystem mounts at boot",
+        ex:["# /etc/fstab — add a line:", "UUID=abc123  /data  ext4  defaults,noatime  0 2", "10.0.0.1:/exports  /mnt/nfs  nfs  defaults  0 0", "mount -a  # reload fstab without rebooting"] },
+    ]
+  },
+  "Packages": {
+    icon: "📦", color: "#f472b6",
+    cmds: [
+      { cmd:"apt", desc:"Debian/Ubuntu package manager",
+        ex:["apt update && apt upgrade -y", "apt install -y nginx curl git", "apt remove --purge nginx", "apt list --installed | grep nginx", "apt-cache search 'web server'"] },
+      { cmd:"yum / dnf", desc:"RHEL, CentOS, Fedora package manager",
+        ex:["yum update -y", "dnf install -y nginx", "yum remove httpd", "dnf list installed", "yum provides /usr/bin/python3"] },
+      { cmd:"dpkg", desc:"Low-level Debian package management",
+        ex:["dpkg -i package.deb", "dpkg -l | grep nginx", "dpkg -S /usr/sbin/nginx  # which package owns file", "dpkg --get-selections > installed.txt"] },
+      { cmd:"rpm", desc:"Red Hat Package Manager — low-level RPM operations",
+        ex:["rpm -ivh package.rpm", "rpm -qa | grep nginx", "rpm -qf /usr/sbin/nginx", "rpm -qi nginx  # package info"] },
+      { cmd:"snap", desc:"Universal snap package manager",
+        ex:["snap install docker", "snap list", "snap refresh", "snap remove docker"] },
+      { cmd:"pip", desc:"Python package installer",
+        ex:["pip install -r requirements.txt", "pip install --upgrade pip", "pip list --outdated", "pip install flask==2.3.0"] },
+    ]
+  },
+  "Shell": {
+    icon: "🖥", color: "#a78bfa",
+    cmds: [
+      { cmd:"bash scripting", desc:"Essential bash script constructs for automation",
+        ex:["#!/bin/bash\nset -euo pipefail  # strict mode\n\nAPP_DIR='/opt/app'\n[[ -d $APP_DIR ]] || mkdir -p $APP_DIR\n\nfor env in prod staging; do\n  echo \"Deploying $env...\"\ndone"] },
+      { cmd:"cron / crontab", desc:"Schedule recurring commands and scripts",
+        ex:["crontab -e  # edit crontab", "crontab -l  # list", "# Format: min hr dom mon dow command", "*/5 * * * * /opt/scripts/health_check.sh", "0 2 * * * /opt/scripts/backup.sh >> /var/log/backup.log 2>&1"] },
+      { cmd:"tmux / screen", desc:"Terminal multiplexer — persist remote sessions",
+        ex:["tmux new -s deploy", "tmux attach -t deploy", "tmux ls  # list sessions", "# Prefix: Ctrl+B, then:", "#   c  = new window  |  % = split vertical", "#   \"  = split horizontal  |  d = detach"] },
+      { cmd:"tee", desc:"Read stdin, write to stdout and file simultaneously",
+        ex:["./deploy.sh 2>&1 | tee deploy.log", "echo 'vm.swappiness=10' | sudo tee -a /etc/sysctl.conf", "cmd | tee >(grep ERROR > errors.log) | cat"] },
+      { cmd:"trap", desc:"Catch signals and clean up in scripts",
+        ex:["trap 'echo Cleaning up; rm -f /tmp/lock' EXIT\ntrap 'echo Caught SIGINT; exit 1' INT TERM\n\n# Useful pattern:\nLOCK=/tmp/myapp.lock\ntrap 'rm -f $LOCK' EXIT\ntouch $LOCK"] },
+      { cmd:"env / export", desc:"Display, set, and export environment variables",
+        ex:["env | grep -i path", "export APP_ENV=production", "export DB_URL='postgresql://user:pass@host/db'", "printenv PATH  # print specific var"] },
+      { cmd:"history", desc:"Command history — recall and re-execute past commands",
+        ex:["history | grep docker", "history -c  # clear history", "!42  # re-run command 42", "!!  # re-run last command", "ctrl+R  # reverse search history"] },
+      { cmd:"alias", desc:"Create command shortcuts and abbreviations",
+        ex:["alias ll='ls -lah'", "alias k='kubectl'", "alias dps=\"docker ps --format 'table {{.Names}}\\t{{.Status}}'\"", "# Add to ~/.bashrc for persistence"] },
+    ]
+  },
+  "Docker": {
+    icon: "🐳", color: "#38bdf8",
+    cmds: [
+      { cmd:"docker build", desc:"Build a Docker image from a Dockerfile",
+        ex:["docker build -t myapp:1.0 .", "docker build --no-cache -f Dockerfile.prod -t myapp:prod .", "docker buildx build --platform linux/amd64,linux/arm64 -t myapp:latest --push ."] },
+      { cmd:"docker run", desc:"Create and start a container from an image",
+        ex:["docker run -d -p 8080:80 --name web nginx", "docker run --rm -it ubuntu bash", "docker run -v /data:/app/data \\\n  -e DB_URL=postgres://... \\\n  --restart=always \\\n  --memory=512m myapp:prod"] },
+      { cmd:"docker ps / exec / logs", desc:"Inspect running containers — essential debugging trio",
+        ex:["docker ps -a  # all containers", "docker exec -it web bash  # shell into container", "docker exec web nginx -t  # test config", "docker logs -f web --tail 100"] },
+      { cmd:"docker-compose", desc:"Define and manage multi-container applications",
+        ex:["docker-compose up -d", "docker-compose down -v  # remove volumes too", "docker-compose ps", "docker-compose logs -f app", "docker-compose pull && docker-compose up -d"] },
+      { cmd:"docker system", desc:"Manage Docker storage — prune and inspect",
+        ex:["docker system df  # disk usage overview", "docker system prune -af  # remove all unused", "docker image prune -a  # unused images only", "docker volume ls | grep none | awk '{print $2}' | xargs docker volume rm"] },
+      { cmd:"kubectl get", desc:"List Kubernetes resources across namespaces",
+        ex:["kubectl get pods -n production", "kubectl get svc,deploy -A", "kubectl get nodes -o wide", "kubectl get events -n production --sort-by='.lastTimestamp'"] },
+      { cmd:"kubectl apply / rollout", desc:"Deploy and manage Kubernetes workload rollouts",
+        ex:["kubectl apply -f deployment.yaml", "kubectl apply -k ./overlays/prod  # kustomize", "kubectl rollout status deploy/myapp", "kubectl rollout undo deploy/myapp  # rollback", "kubectl rollout history deploy/myapp"] },
+      { cmd:"kubectl logs / exec", desc:"Debug running Kubernetes pods",
+        ex:["kubectl logs -f deploy/myapp -n prod", "kubectl logs myapp-abc -c sidecar --tail=200", "kubectl exec -it myapp-abc -- bash", "kubectl exec myapp-abc -- env | grep DB"] },
+      { cmd:"kubectl scale / port-forward", desc:"Scale deployments and access services locally",
+        ex:["kubectl scale deploy/myapp --replicas=5", "kubectl port-forward svc/myapp 8080:80 -n prod", "kubectl port-forward pod/myapp-abc 9090:9090"] },
+    ]
+  },
+  "Monitoring": {
+    icon: "📊", color: "#fb923c",
+    cmds: [
+      { cmd:"vmstat / iostat", desc:"Virtual memory and I/O statistics",
+        ex:["vmstat 1 5  # every 1s, 5 times", "vmstat -s  # summary", "iostat -xz 1  # extended disk stats", "iostat -d sda 1 5  # specific disk"] },
+      { cmd:"sar", desc:"System Activity Reporter — historical stats",
+        ex:["sar -u 1 5  # CPU usage", "sar -r 1 5  # memory", "sar -n DEV 1 5  # network per interface", "sar -b 1 5  # I/O transfer rates"] },
+      { cmd:"dmesg", desc:"Print and follow kernel ring buffer messages",
+        ex:["dmesg | tail -50", "dmesg -T | grep -i error  # with timestamps", "dmesg --follow  # live stream", "dmesg -T | grep -i 'oom\\|killed'  # OOM events"] },
+      { cmd:"watch", desc:"Execute a command repeatedly and display output",
+        ex:["watch -n 2 'docker ps'", "watch -d -n 1 'free -h'  # highlight changes", "watch -n 5 'kubectl get pods -n prod'"] },
+      { cmd:"netstat / ss -stats", desc:"Network connections and statistics",
+        ex:["ss -tulnp  # listening ports with PIDs", "ss -s  # socket summary", "netstat -rn  # routing table", "cat /proc/net/dev  # raw interface stats"] },
+      { cmd:"perf", desc:"Linux performance analysis tool",
+        ex:["perf stat ./myapp", "perf top  # real-time CPU profiling", "perf record -g ./myapp && perf report", "perf stat -e cache-misses,cache-references ./myapp"] },
+    ]
+  },
+  "Security": {
+    icon: "🔒", color: "#f87171",
+    cmds: [
+      { cmd:"ufw / firewalld", desc:"User-friendly firewall management frontends",
+        ex:["ufw allow 22/tcp", "ufw allow from 10.0.0.0/8 to any port 5432", "ufw enable && ufw status verbose", "firewall-cmd --add-port=8080/tcp --permanent && firewall-cmd --reload"] },
+      { cmd:"ssh-keygen", desc:"Generate SSH key pairs for passwordless auth",
+        ex:["ssh-keygen -t ed25519 -C 'deploy@prod'", "ssh-keygen -t rsa -b 4096 -f ~/.ssh/deploy_rsa", "ssh-copy-id -i ~/.ssh/deploy_rsa.pub user@server", "cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys"] },
+      { cmd:"openssl", desc:"Cryptography toolkit — TLS certs, keys, and testing",
+        ex:["openssl req -x509 -newkey rsa:4096 \\\n  -keyout key.pem -out cert.pem -days 365 -nodes", "openssl s_client -connect example.com:443", "openssl x509 -in cert.pem -text -noout  # inspect cert", "openssl verify -CAfile ca.pem cert.pem"] },
+      { cmd:"fail2ban", desc:"Intrusion prevention — auto-ban brute force IPs",
+        ex:["fail2ban-client status", "fail2ban-client status sshd", "fail2ban-client set sshd unbanip 1.2.3.4", "fail2ban-client set sshd banip 5.6.7.8"] },
+      { cmd:"auditd / ausearch", desc:"Linux audit subsystem for security event tracking",
+        ex:["auditctl -w /etc/passwd -p wa -k passwd_changes", "ausearch -k passwd_changes", "auditd status", "aureport --summary -i  # activity summary"] },
+      { cmd:"gpg", desc:"GNU Privacy Guard — encrypt and sign files",
+        ex:["gpg --gen-key", "gpg --armor --export you@example.com > pub.asc", "gpg -e -r you@example.com secret.txt", "gpg -d secret.txt.gpg"] },
+      { cmd:"SELinux / AppArmor", desc:"Mandatory access control security frameworks",
+        ex:["getenforce  # check SELinux mode", "setenforce 0  # permissive (temporary)", "sestatus  # detailed status", "aa-status  # AppArmor profiles", "aa-enforce /etc/apparmor.d/usr.sbin.nginx"] },
+      { cmd:"chroot / namespaces", desc:"Isolate processes with restricted filesystem or namespaces",
+        ex:["chroot /newroot /bin/bash", "unshare --fork --pid --mount-proc bash  # new PID namespace", "nsenter -t 1234 -n  # enter container network ns"] },
+    ]
+  }
+};
+
+const ALL = "All";
+let activeTab = ALL;
+let openCard = null;
+
+function catList() { return Object.keys(CATS); }
+
+function allCmds() {
+  return catList().flatMap(cat => CATS[cat].cmds.map(c => ({...c, cat})));
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+
+  // Tabs
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = [ALL, ...catList()].map(cat => {
+    const icon = cat === ALL ? '★' : (CATS[cat]?.icon || '');
+    return `<button class="tab${activeTab===cat?' active':''}" onclick="setTab('${cat}')">${cat === ALL ? 'All' : icon + ' ' + cat}</button>`;
+  }).join('');
+
+  let items = activeTab === ALL ? allCmds() : CATS[activeTab].cmds.map(c => ({...c, cat: activeTab}));
+  if (q) items = items.filter(c =>
+    c.cmd.toLowerCase().includes(q) ||
+    c.desc.toLowerCase().includes(q) ||
+    c.ex.some(e => e.toLowerCase().includes(q))
+  );
+
+  document.getElementById('count').textContent = items.length + ' commands';
+
+  const main = document.getElementById('main');
+  if (!items.length) {
+    main.innerHTML = `<div class="no-results"><h3>No commands found</h3><p>Try a different search term</p></div>`;
+    return;
+  }
+
+  if (activeTab === ALL && !q) {
+    main.innerHTML = catList().map(cat => {
+      const catCmds = CATS[cat].cmds.map(c => ({...c, cat}));
+      return `<div class="cat-section">
+        <div class="cat-header">
+          <div class="cat-icon" style="background:${CATS[cat].color}22;color:${CATS[cat].color}">${CATS[cat].icon}</div>
+          <span class="cat-title">${cat}</span>
+          <span class="cat-line"></span>
+          <span class="cat-count">${catCmds.length} commands</span>
+        </div>
+        <div class="cmd-grid">${catCmds.map(c => cardHTML(c)).join('')}</div>
+      </div>`;
+    }).join('');
+  } else {
+    main.innerHTML = `<div class="cmd-grid">${items.map(c => cardHTML(c)).join('')}</div>`;
+  }
+}
+
+function cardHTML(c) {
+  const id = c.cat + ':::' + c.cmd;
+  const isOpen = openCard === id;
+  const color = CATS[c.cat]?.color || '#5b8fff';
+  const exLines = c.ex.map(line => {
+    if (line.startsWith('#')) return `<span class="code-line comment">${escHtml(line)}</span>`;
+    return `<span class="code-line cmd-text">${escHtml(line)}</span>`;
+  }).join('');
+  const safeId = btoa(id).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+  return `<div class="cmd-card${isOpen?' open':''}" data-cat="${c.cat}" style="--card-accent:${color}"
+    onclick="toggle('${id.replace(/'/g,"\\'")}')" id="card-${safeId}">
+    <div class="cmd-top">
+      <span class="cmd-name">${escHtml(c.cmd)}</span>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="cmd-desc">${escHtml(c.desc)}</div>
+    <div class="cmd-examples">
+      <div class="code-block">${exLines}</div>
+      <button class="copy-btn" onclick="copyEx(event,'${safeId}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy examples
+      </button>
+    </div>
+  </div>`;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggle(id) {
+  openCard = openCard === id ? null : id;
+  render();
+  if (openCard) {
+    const safeId = btoa(id).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+    setTimeout(() => {
+      const el = document.getElementById('card-'+safeId);
+      if (el) el.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }, 50);
+  }
+}
+
+function setTab(tab) { activeTab = tab; openCard = null; render(); }
+
+function copyEx(e, safeId) {
+  e.stopPropagation();
+  const card = document.getElementById('card-'+safeId);
+  const lines = [...card.querySelectorAll('.code-line')].map(el => el.textContent).join('\n');
+  navigator.clipboard.writeText(lines).then(() => {
+    const btn = e.currentTarget;
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy examples`; btn.classList.remove('copied'); }, 1500);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
